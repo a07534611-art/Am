@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="background-color: #000;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AM - عبد المنعم وملك</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --pink: #ff2d75; --blue: #00f2ff; --gold: #ffd700; }
+        * { background-color: transparent; box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { background-color: #000 !important; color: #fff; font-family: 'Segoe UI', sans-serif; height: 100vh; overflow: hidden; }
+
+        #am-logo { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); font-size: 2.2rem; font-weight: bold; color: #fff; text-shadow: 0 0 10px var(--blue); z-index: 10000; }
+
+        .page { display: none; height: 100vh; width: 100%; flex-direction: column; justify-content: center; align-items: center; background-color: #000 !important; position: absolute; top: 0; left: 0; padding: 20px; text-align: center; }
+        .active { display: flex; animation: fadeIn 0.4s ease-in-out; }
+
+        video, .main-img { max-width: 90%; max-height: 50vh; border-radius: 15px; border: 2px solid var(--blue); box-shadow: 0 0 25px rgba(0, 242, 255, 0.3); object-fit: cover; }
+        .next-btn { background: none; border: 2.5px solid var(--pink); color: #fff; padding: 12px 50px; font-size: 1.3rem; cursor: pointer; border-radius: 50px; margin-top: 20px; box-shadow: 0 0 15px var(--pink); font-weight: bold; }
+
+        .letter-box { font-size: 1.15rem; line-height: 1.8; width: 90%; max-height: 55vh; overflow-y: auto; background: rgba(255,255,255,0.07); padding: 20px; border-radius: 20px; text-align: right; border-right: 5px solid var(--pink); white-space: pre-wrap; }
+        .heart { position: absolute; color: #ff0000; font-size: 1.5rem; pointer-events: none; animation: fall linear forwards; z-index: 50; }
+        
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body style="background-color: #000;">
+
+    <div id="am-logo">AM</div>
+
+    <div id="p-pass" class="page active">
+        <h2 style="margin-bottom:20px;">✨ تاريخ جمعنا سوا ✨</h2>
+        <input type="text" id="inputPass" style="background:rgba(255,255,255,0.1); border:2px solid var(--blue); color:#fff; padding:12px; border-radius:12px; text-align:center; width:220px;" placeholder="10/6/2022">
+        <button class="next-btn" onclick="checkPass()">ادخلي يا حُبي</button>
+    </div>
+
+    <div id="p-quran" class="page">
+        <video id="v-quran" playsinline><source src="fatiha.mp4" type="video/mp4"></video>
+        <button class="next-btn" id="n-quran" style="display:none;" onclick="showPage('p-romance')">التالي</button>
+    </div>
+
+    <div id="p-romance" class="page">
+        <video id="v-romance" playsinline></video>
+        <button class="next-btn" id="n-romance" style="display:none;" onclick="showPage('p-gallery')">شوفي اللي جاي ❤️</button>
+    </div>
+
+    <div id="p-gallery" class="page">
+        <img id="g-img" src="" class="main-img">
+        <p style="margin-top: 15px; color: var(--blue);">ذكرياتنا سوا...</p>
+    </div>
+
+    <div id="p-final" class="page">
+        <div class="letter-box" id="final-msg"></div>
+        <h2 id="final-heart" style="text-shadow: 0 0 15px var(--pink); margin-top:20px; font-size: 2rem; display: none;">بحبك يا أم عيالي ❤️</h2>
+        <audio id="bg-audio" loop preload="auto"><source src="romance.mp3" type="audio/mpeg"></audio>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bg-audio');
+        function fire() { confetti({ particleCount: 150, spread: 70, origin: { y: 0.7 } }); }
+
+        function checkPass() {
+            if(document.getElementById('inputPass').value === "10/6/2022") { fire(); showPage('p-quran'); }
+            else { alert("التاريخ غلط يا ملك!"); }
+        }
+
+        const romVids = ["rom1.mp4", "rom2.mp4", "rom3.mp4"];
+        let romIdx = 0;
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            const target = document.getElementById(id);
+            target.style.display = 'flex';
+            target.classList.add('active');
+            
+            if(id === 'p-quran') document.getElementById('v-quran').play();
+            if(id === 'p-romance') startRomancePlaylist();
+            if(id === 'p-gallery') { audio.play().catch(() => {}); startGallery(); }
+            if(id === 'p-final') { typeWriter(); startHearts(); fire(); }
+        }
+
+        function startRomancePlaylist() {
+            const v = document.getElementById('v-romance');
+            v.src = romVids[romIdx]; v.play();
+            v.onended = () => {
+                romIdx++;
+                if(romIdx < romVids.length) { v.src = romVids[romIdx]; v.play(); }
+                else { document.getElementById('n-romance').style.display = 'block'; }
+            };
+        }
+
+        function startGallery() {
+            const imgs = ["abdo.jpg", "malak.jpg", "extra1.jpg", "extra2.jpg", "extra3.jpg"];
+            let idx = 0; const g = document.getElementById('g-img');
+            g.src = imgs[0];
+            const i = setInterval(() => {
+                idx++;
+                if(idx < imgs.length) { g.src = imgs[idx]; } 
+                else { 
+                    clearInterval(i); 
+                    // الانتقال التلقائي للرسالة بعد آخر صورة بـ ثانية واحدة
+                    setTimeout(() => showPage('p-final'), 1000);
+                }
+            }, 2500);
+        }
+
+        function typeWriter() {
+            const text = `إلى زوجتي الغالية ملك ❤️\n\nمن يوم 10/6/2022 وحياتي بقت أجمل بوجودك.. عدينا مع بعض سنين بحلوها ومرها، وكنتي دايماً السند والبيت.\n\nالنهاردة وإحنا مستنيين أجمل هدية من ربنا، عاوزه أقولك إني بحبك أكتر من أي وقت فات.. ربنا يتمم لك على خير يا أم عيالي ويرزقنا بطفل قمر زيك.\n\nربنا يخليكي ليا ولبيتنا، ونفضل مع بعض العمر كله ❤️`;
+            let i = 0; const box = document.getElementById('final-msg');
+            function type() {
+                if (i < text.length) { 
+                    box.innerHTML += text.charAt(i); 
+                    i++; 
+                    box.scrollTop = box.scrollHeight;
+                    setTimeout(type, 50); 
+                } else { document.getElementById('final-heart').style.display = 'block'; }
+            }
+            type();
+        }
+
+        function startHearts() {
+            setInterval(() => {
+                const h = document.createElement('div'); h.innerHTML = '❤️'; h.classList.add('heart');
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 5000);
+            }, 400);
+        }
+
+        document.getElementById('v-quran').onended = () => document.getElementById('n-quran').style.display = 'block';
+    </script>
+</body>
+</html>
